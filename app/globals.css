@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from reference/index.html. Dark only.
+ * `dim` is for borders and decoration; `dim-text` is the readable version
+ * (≥ 4.5:1 on bg, s1 and s2) for small secondary text.
+ */
+@theme {
+  --color-*: initial;
+  --color-bg: #0d0d0c;
+  --color-s1: #151513;
+  --color-s2: #1c1c19;
+  --color-s3: #252521;
+  --color-s3-hover: #2f2e29;
+  --color-line: #2a2925;
+  --color-line-hover: #3d3c36;
+  --color-line-strong: #55534c;
+  --color-line-focus: #4a4842;
+  --color-line-pop: #34332e;
+  --color-ink: #f3f2ee;
+  --color-white: #ffffff;
+  --color-black: #111111;
+  --color-muted: #8f8c84;
+  --color-dim: #5f5d57;
+  --color-dim-text: #87847c;
+  --color-accent: #ff6b3d;
+  --color-accent-soft: rgb(255 107 61 / 0.12);
+  --color-accent-line: rgb(255 107 61 / 0.28);
+  --color-accent-edge: rgb(255 107 61 / 0.5);
+  --color-synced: #8fd18a;
+  --color-add: #a6dca0;
+  --color-remove: #f19b8a;
+  --color-veil: rgb(0 0 0 / 0.55);
+  --color-topbar: rgb(13 13 12 / 0.86);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+
+  --shadow-pop: 0 18px 40px rgb(0 0 0 / 0.5);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Layout breakpoints from the reference. */
+  --breakpoint-mid: 860px;
+  --breakpoint-wide: 1200px;
+}
+
+/* Enter/exit for Radix popovers, selects and the New tool sheet (150–200 ms, ease-out). */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes slide-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@layer components {
+  .pop-in {
+    animation: pop-in 150ms var(--ease-out);
+  }
+  .veil[data-state="open"] {
+    animation: fade-in 200ms ease-out;
+  }
+  .veil[data-state="closed"] {
+    animation: fade-out 150ms ease-out;
+  }
+  .sheet[data-state="open"] {
+    animation: slide-in 200ms var(--ease-out);
+  }
+  .sheet[data-state="closed"] {
+    animation: slide-out 150ms ease-out;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  *,
+  *::before,
+  *::after {
+    min-width: 0;
+  }
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+  body {
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  textarea {
+    letter-spacing: inherit;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="option"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* Rounded controls keep their own radius under the focus ring. */
+  .rounded-full:focus-visible {
+    border-radius: 9999px;
+  }
+  section[id],
+  [data-section] {
+    scroll-margin-top: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
