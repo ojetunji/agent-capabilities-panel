@@ -90,7 +90,9 @@ export function NewToolSheet() {
       }}
     >
       <Dialog.Trigger asChild>
-        <Pill variant="primary">+ New tool</Pill>
+        <Pill variant="primary" id="new-tool-button">
+          + New tool
+        </Pill>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="veil fixed inset-0 z-40 bg-veil" />
@@ -166,12 +168,12 @@ export function NewToolSheet() {
               <legend className="float-left mb-2 w-full text-[13px] text-muted">Inputs it needs</legend>
               <div className="clear-both">
                 {inputs.map((r, i) => (
-                  <div key={i} className="mb-2 grid grid-cols-[minmax(0,1fr)_128px_auto_36px] items-center gap-2">
+                  <div key={i} className="mb-3 grid grid-cols-[128px_minmax(0,1fr)_36px] items-center gap-2 sm:mb-2 sm:grid-cols-[minmax(0,1fr)_128px_auto_36px]">
                     <input
                       aria-label={`Input ${i + 1} name`}
                       value={r.name}
                       onChange={(e) => patchInput(i, { name: e.target.value })}
-                      className="w-full rounded-md border border-line bg-s2 px-3.5 py-[9px] text-base outline-none focus:border-line-focus"
+                      className="col-span-full w-full rounded-md border border-line bg-s2 px-3.5 py-[9px] text-base outline-none focus:border-line-focus sm:col-span-1"
                     />
                     <Dropdown
                       variant="compact"

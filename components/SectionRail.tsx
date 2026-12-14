@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { summary } from "@/lib/capabilities";
 import { useStore } from "@/lib/store";
 
@@ -14,6 +14,18 @@ export function SectionRail() {
   });
   const [nRead, nDo, nTools] = counts.split("|");
   const [active, setActive] = useState("overview");
+  const nav = useRef<HTMLElement>(null);
+
+  // In the horizontal strip (below 860px), keep the active link in view.
+  useEffect(() => {
+    const el = nav.current;
+    const link = el?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+    if (!el || !link || el.scrollWidth <= el.clientWidth) return;
+    const left = link.offsetLeft; // the sticky nav is the offset parent
+    if (left < el.scrollLeft || left + link.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollTo({ left: left - 16, behavior: "smooth" });
+    }
+  }, [active]);
 
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -40,6 +52,7 @@ export function SectionRail() {
 
   return (
     <nav
+      ref={nav}
       aria-label="Sections"
       className={clsx(
         "sticky top-[59px] z-10 flex gap-0.5 self-start",

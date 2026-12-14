@@ -136,9 +136,18 @@
   .rounded-full:focus-visible {
     border-radius: 9999px;
   }
+  /* Clear the sticky top bar, plus the horizontal rail below 860px. */
   section[id],
+  aside[id],
   [data-section] {
-    scroll-margin-top: 72px;
+    scroll-margin-top: 128px;
+  }
+  @media (min-width: 860px) {
+    section[id],
+    aside[id],
+    [data-section] {
+      scroll-margin-top: 72px;
+    }
   }
 }
 
