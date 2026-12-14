@@ -44,3 +44,7 @@ next-env.d.ts
 /.claude/
 /test-results/
 /playwright-report/
+
+# source folders for docs/screens (copied in)
+/taskade-screens/
+taskade-screens.zip
