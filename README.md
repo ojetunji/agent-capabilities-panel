@@ -59,7 +59,7 @@ One panel that answers two questions: *what can this agent see?* and *what can i
 | ![Tools list with on/off switches per app](docs/screens/before/07-tools-list-0-active.jpg) | <img src="docs/screens/before/08-new-tool-opens-flow-editor.jpg" alt="New tool opens the flow editor with a setup error" width="340"> |
 | 7. Tools, 0 active | 8. New tool opens the flow editor |
 
-The after screenshots were taken from the HTML prototype in [`reference/index.html`](reference/index.html), which this app ports.
+The after screenshots are taken from this app with `npm run screenshots` (see below). The original single-file prototype it ports is in [`reference/index.html`](reference/index.html).
 
 ## Decisions and trade-offs
 
@@ -99,10 +99,11 @@ Open http://localhost:3000.
 | Command | What it does |
 |---|---|
 | `npm test` | Unit tests (Vitest): mismatches, scope, headline wording, chat routing |
-| `npm run test:e2e` | Playwright: fix the mismatch → log a run → approve → Workout Log shows 11 items, with an axe check that fails on serious or critical issues, and a 360px overflow check |
+| `npm run test:e2e` | Playwright: fix the mismatch → log a run → approve → Workout Log shows 11 items, with an axe check that fails on serious or critical issues; keyboard use of the permission control, dropdowns and banners; and a 360px overflow check |
 | `npm run typecheck` | TypeScript, strict |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
+| `npm run screenshots` | Retakes the five after screenshots from a production server on port 3200 (`npm run build && npm run start -- -p 3200` first) |
 
 The first end-to-end run needs Playwright's browser: `npx playwright install chromium`.
 
