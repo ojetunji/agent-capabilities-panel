@@ -2,6 +2,8 @@
 
 A design concept for one screen that shows what an AI agent can read and what it can do. Every action is **Off**, **Ask first** or **Allowed**, and can be limited to certain projects. The agent used is FitCoach AI from Taskade's Fitness Tracker app kit.
 
+**Live demo:** [agent-capabilities-panel.vercel.app](https://agent-capabilities-panel.vercel.app/)
+
 Unofficial concept by Dami Ojetunji, not affiliated with Taskade. Sample data from the Fitness Tracker app kit.
 
 ![Overview: the headline says what FitCoach can read and change, with warnings where the instructions promise more than the actions allow](docs/screens/after/01-overview-mismatch-warning.png)
