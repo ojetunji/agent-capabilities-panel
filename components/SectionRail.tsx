@@ -30,7 +30,12 @@ export function SectionRail() {
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+        // From 1200px the chat sits beside the page and is always in view, so it
+        // only counts as the current section when it is stacked below.
+        const chatBeside = window.matchMedia("(min-width: 1200px)").matches;
+        for (const e of entries) {
+          if (e.isIntersecting && !(chatBeside && e.target.id === "test")) setActive(e.target.id);
+        }
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );

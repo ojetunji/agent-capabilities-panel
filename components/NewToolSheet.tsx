@@ -17,7 +17,7 @@ const DEFAULT_INPUTS: ToolInput[] = [
   { name: "date", type: "Date", required: false },
 ];
 
-const blank = "inline-block max-w-full rounded-none border-0 border-b border-dashed border-line-strong bg-transparent px-0.5 text-xl text-ink outline-none focus:border-accent focus-visible:outline-none";
+const blank = "field-sizing-content inline-block min-w-[3ch] max-w-full rounded-none border-0 border-b border-dashed border-line-strong bg-transparent px-0.5 text-xl text-ink outline-none focus:border-accent focus-visible:outline-none";
 const field = "border-b border-line px-[18px] py-4 last:border-b-0";
 
 let seq = 0;
