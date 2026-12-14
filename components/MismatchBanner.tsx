@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useShallow } from "zustand/react/shallow";
 import { allowAskFirst, findAction, findMismatches, shortName } from "@/lib/capabilities";
+import { focusById } from "@/lib/focus";
 import { useStore } from "@/lib/store";
 import { Pill } from "./ui";
 
@@ -40,11 +41,19 @@ export function MismatchBanner() {
                       change((s) => allowAskFirst(s, c.actionId, c.projectId));
                       const a = findAction(useStore.getState().agent, c.actionId);
                       notify(`${a?.name ?? "Action"}: Ask first`);
+                      focusById("headline");
                     }}
                   >
                     Allow, ask first
                   </Pill>
-                  <Pill onClick={() => change((s) => ({ ...s, dismissed: [...s.dismissed, c.key] }))}>Dismiss</Pill>
+                  <Pill
+                    onClick={() => {
+                      change((s) => ({ ...s, dismissed: [...s.dismissed, c.key] }));
+                      focusById("headline");
+                    }}
+                  >
+                    Dismiss
+                  </Pill>
                 </div>
               </div>
             </div>

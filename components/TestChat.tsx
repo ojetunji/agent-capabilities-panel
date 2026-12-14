@@ -5,6 +5,7 @@ import { Fragment, useEffect, useReducer, useRef, useState } from "react";
 import { allowAskFirst } from "@/lib/capabilities";
 import { DECLINED, enabledReply, greeting, respond, type ChatResult, type Effect } from "@/lib/chat";
 import { QUICK_PROMPTS } from "@/lib/seed";
+import { focusById } from "@/lib/focus";
 import { useStore } from "@/lib/store";
 import { ApprovalCard, type ApprovalStatus } from "./ApprovalCard";
 import { Chip, Pill } from "./ui";
@@ -93,6 +94,7 @@ export function TestChat() {
       useStore.getState().applyEffect(m.result.effect);
       say({ kind: "agent", text: m.result.doneText });
     } else say({ kind: "agent", text: DECLINED });
+    focusById("chat-input");
   };
 
   return (
@@ -147,6 +149,7 @@ export function TestChat() {
                         onClick={() => {
                           useStore.getState().applyEffect(m.undo!.effect, -1);
                           dispatch({ type: "patch", id: m.id, patch: { undo: { ...m.undo!, done: true } } });
+                          focusById("chat-input");
                         }}
                       >
                         Undo
@@ -163,6 +166,7 @@ export function TestChat() {
                           useStore.getState().change((s) => allowAskFirst(s, actionId, projectId));
                           dispatch({ type: "patch", id: m.id, patch: { enable: undefined } });
                           say({ kind: "agent", text: enabledReply(actionId) });
+                          focusById("chat-input");
                         }}
                       >
                         Allow, ask first
@@ -211,6 +215,7 @@ export function TestChat() {
         }}
       >
         <input
+          id="chat-input"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask FitCoach something…"

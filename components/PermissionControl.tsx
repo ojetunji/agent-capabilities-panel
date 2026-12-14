@@ -25,6 +25,14 @@ export function PermissionControl({
     <RadioGroup.Root
       value={value}
       onValueChange={(v) => onChange(v as Permission)}
+      onKeyDown={(e) => {
+        // Radix selects on arrow focus only while the key is still held, so a
+        // quick tap moves focus without selecting. Select here instead.
+        if (disabled || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+        const step = e.key === "ArrowRight" ? 1 : -1;
+        const next = PERMISSIONS[(index + step + PERMISSIONS.length) % PERMISSIONS.length];
+        onChange(next.value);
+      }}
       disabled={disabled}
       aria-label={label}
       orientation="horizontal"

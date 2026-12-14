@@ -14,11 +14,17 @@ import { TopBar } from "@/components/TopBar";
 export default function Page() {
   return (
     <Providers>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-full bg-ink px-4 py-2 text-sm font-medium text-black focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
       <TopBar />
       {/* rail | main | chat at ≥1200px; chat under main at 860–1199px; one column below 860px */}
       <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] mid:grid-cols-[176px_minmax(0,1fr)] wide:grid-cols-[188px_minmax(0,1fr)_380px]">
         <SectionRail />
-        <main className="px-[max(16px,2.4vw)] pt-7 pb-24 mid:border-l mid:border-line wide:border-r">
+        <main id="main" tabIndex={-1} className="outline-none px-[max(16px,2.4vw)] pt-7 pb-24 mid:border-l mid:border-line wide:border-r">
           <div id="overview" data-section>
             <Headline />
             <StatPills />

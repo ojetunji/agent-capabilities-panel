@@ -1,6 +1,7 @@
 "use client";
 
 import { scopeLabel } from "@/lib/capabilities";
+import { focusAfterRemoval } from "@/lib/focus";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { NewToolSheet } from "./NewToolSheet";
@@ -34,7 +35,7 @@ export function CustomToolList() {
               </div>
             </li>
           )}
-          {agent.tools.map((t) => (
+          {agent.tools.map((t, i) => (
             <li
               key={t.id}
               className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-line px-4 py-3 last:border-b-0"
@@ -50,9 +51,11 @@ export function CustomToolList() {
               </div>
               <IconButton
                 aria-label={`Delete ${t.name}`}
+                data-delete-tool
                 onClick={() => {
                   change((s) => ({ ...s, tools: s.tools.filter((x) => x.id !== t.id) }));
                   notify("Tool deleted · Undo available");
+                  focusAfterRemoval("[data-delete-tool]", i, "new-tool-button");
                 }}
               >
                 <Icon name="x" />

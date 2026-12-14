@@ -49,7 +49,9 @@ export function AddSourceMenu() {
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <Pill ref={trigger}>+ Add source</Pill>
+        <Pill ref={trigger} id="add-source">
+          + Add source
+        </Pill>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={6} className={menuPanel} aria-label="Add a source" onKeyDown={arrowNav}>

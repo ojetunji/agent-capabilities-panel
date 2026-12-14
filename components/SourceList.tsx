@@ -1,6 +1,7 @@
 "use client";
 
 import { removeSource } from "@/lib/capabilities";
+import { focusAfterRemoval } from "@/lib/focus";
 import { useStore } from "@/lib/store";
 import type { Source } from "@/lib/types";
 import { AddSourceMenu } from "./AddSourceMenu";
@@ -30,7 +31,7 @@ export function SourceList() {
               No sources. FitCoach can only use what’s in the chat.
             </li>
           )}
-          {sources.map((s) => (
+          {sources.map((s, i) => (
             <li
               key={s.id}
               data-testid={`source-${s.id}`}
@@ -52,9 +53,11 @@ export function SourceList() {
                 </span>
                 <IconButton
                   aria-label={`Remove ${s.name}`}
+                  data-remove-source
                   onClick={() => {
                     change((st) => removeSource(st, s.id));
                     notify("Source removed · Undo available");
+                    focusAfterRemoval("[data-remove-source]", i, "add-source");
                   }}
                 >
                   <Icon name="x" />
