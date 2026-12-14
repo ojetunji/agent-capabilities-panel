@@ -25,7 +25,7 @@ Build a public Next.js project that ports my prototype in ./reference/index.html
 - Two-tone headline (ink, then muted), pill buttons, white primary pill, 12–16px radii, generous spacing. Calm and dense, in the Linear / Vercel range.
 - Custom dropdowns everywhere (no native select popups), matching the reference: rounded dark menu, orange check on the selected option.
 - Layout: rail | main | chat at ≥1200px; chat below main at 860–1199px; single column with a horizontal rail below 860px. No horizontal scroll at 360px.
-- Top bar tag must read: "Concept by Dami Ojetunji for Taskade". The note under the headline and the README credit carry the "not affiliated" wording. Keep the note under the headline. No Taskade logo or brand assets.
+- Top bar tag must read: "Concept by Dami Ojetunji for Taskade". The "not affiliated" wording lives in the README credit only; no note under the headline. No Taskade logo or brand assets.
 
 ## Quality bar
 - Every control works by keyboard, with visible focus, correct roles (radiogroup for PermissionControl, listbox for dropdowns, dialog for the sheet) and labels.

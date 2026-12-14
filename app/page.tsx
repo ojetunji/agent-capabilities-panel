@@ -25,14 +25,10 @@ export default function Page() {
       <div className="mx-auto grid max-w-[1440px] grid-cols-[minmax(0,1fr)] mid:grid-cols-[176px_minmax(0,1fr)] wide:grid-cols-[188px_minmax(0,1fr)_380px]">
         <SectionRail />
         <main id="main" tabIndex={-1} className="outline-none px-[max(16px,2.4vw)] pt-7 pb-24 mid:border-l mid:border-line wide:border-r">
-          <div id="overview" data-section>
+          <div id="overview" data-section className="pb-7">
             <Headline />
             <StatPills />
             <MismatchBanner />
-            <p className="mt-2.5 mb-7 text-[13px] text-dim-text">
-              Sample data from Taskade’s Fitness Tracker app kit. A design concept by Dami Ojetunji, not affiliated
-              with Taskade.
-            </p>
           </div>
           <RoleForm />
           <SourceList />
