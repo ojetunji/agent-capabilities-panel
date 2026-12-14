@@ -17,7 +17,7 @@ export function TopBar() {
       </nav>
       <span className="hidden items-center rounded-full border border-line px-2.5 py-1 text-[13px] whitespace-nowrap text-muted sm:inline-flex">
         <span aria-hidden="true" className="mr-1.5 size-1.5 rounded-full bg-accent" />
-        Concept by Dami Ojetunji for Taskade · unofficial
+        Concept by Dami Ojetunji for Taskade
       </span>
       <SaveBar />
     </header>
