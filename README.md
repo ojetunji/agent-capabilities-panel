@@ -4,20 +4,20 @@ A design concept for one screen that shows what an AI agent can read and what it
 
 **Live demo:** [agent-capabilities-panel.vercel.app](https://agent-capabilities-panel.vercel.app/)
 
-Unofficial concept by Dami Ojetunji, not affiliated with Taskade. Sample data from the Fitness Tracker app kit.
+Concept by Dami Ojetunji with s Sample data from the Fitness Tracker app kit.
 
 ![Overview: the headline says what FitCoach can read and change, with warnings where the instructions promise more than the actions allow](docs/screens/after/01-overview-mismatch-warning.png)
 
 ## The problem
 
-I cloned the Fitness Tracker app kit on a free account on 14 December 2026 and set up its agent, FitCoach AI. These are the notes from that walkthrough. The product may have changed since.
+I cloned the Fitness Tracker app kit on a free account and set up its agent, FitCoach AI. These are the notes from my walkthrough POV.
 
 | # | Where | What I saw |
 |---|---|---|
 | 1 | First screen | A Templates grid with a floating 4-step video card. "0 credits" and "Upgrade" appear several times. |
 | 2 | First prompt | With 0 credits, the first prompt opens "Get more credits". The free credit options sit behind Refer, Share, Follow and Download tabs. |
-| 3 | Cloning the kit | A clear loading state. The Workspace DNA card (Projects 4, Agents 1, Automations 1) is the first place the object model is explained. |
-| 4 | Agent page | A builder chat and an agent chat side by side. Setup is split across icon-only tabs. The kit says "1 Flow" in one place and "Automations" in another. |
+| 3 | Cloning the kit | A clear loading state. The Workspace card (Projects 4, Agents 1, Automations 1) is the first place the object model itself is explained. |
+| 4 | Agent page | A chat and an agent chat side by side. Setup is split across icon-only tabs. The kit says "1 Flow" in one place and "Automations" in another. |
 | 5 | Edit agent | One long form: prompt, intro, starters, tone, language, then the model at the bottom. Knowledge and Tools are badged PRO. |
 | 6 | Knowledge | The 4 projects are listed as Trained Sources and work on the free plan. |
 | 7 | Tools | 37 tools, 0 active. Each app and each action has an on/off switch. There is no "ask first" level and no way to limit an action to some projects. |
@@ -113,7 +113,7 @@ The first end-to-end run needs Playwright's browser: `npx playwright install chr
 
 ## How it's built
 
-Next.js (App Router), TypeScript strict, Tailwind CSS v4, Radix primitives, Motion, Zustand, Vitest, Playwright. Dark only, set in Geist.
+Next.js (App Router), TypeScript strict, Tailwind CSS v4, Radix primitives, Motion, Zustand, Vitest, Playwright. Set in Geist.
 
 ```
 lib/
