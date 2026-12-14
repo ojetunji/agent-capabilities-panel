@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent capabilities panel</title>
+<meta name="claude:search" content="An interactive concept for an AI agent settings panel that shows, on one screen, what an agent can read and what it can do, with Off, Ask first and Allowed levels for each action. People change permissions, scope actions to projects, create a custom tool and test the agent in a docked chat that asks for approval. Dark, minimal product UI in the style of a modern SaaS settings page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0d0c;--s1:#151513;--s2:#1c1c19;--s3:#252521;--line:#2a2925;--ink:#f3f2ee;--mut:#8f8c84;--dim:#5f5d57;--acc:#ff6b3d;--accs:rgba(255,107,61,.12);--ok:#e9e7e1}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Geist,ui-sans-serif,system-ui,-apple-system,sans-serif;letter-spacing:-.006em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.mut{color:var(--mut)}.dim{color:var(--dim)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;background:var(--s3);font-weight:500;white-space:nowrap;transition:background .15s,opacity .15s}
+.pill:hover{background:#2f2e29}.pill.w{background:var(--ink);color:#111}.pill.w:hover{background:#fff}.pill[disabled]{opacity:.4;cursor:default}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(16px,2vw);background:rgba(13,13,12,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:14px;flex:1;overflow:hidden;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font-weight:600;font-size:13px}
+.tag{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tag b{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+@media(max-width:640px){.top .tag,.crumb .hide{display:none}}
+</style>
+<header class="top">
+  <div class="crumb"><span class="av">F</span><span class="mut hide">Fitness Tracker</span><span class="dim hide">/</span><span class="mut hide">Agents</span><span class="dim hide">/</span><strong style="font-weight:500">FitCoach AI</strong></div>
+  <span class="tag"><b></b>Concept by Dami Ojetunji for Taskade · unofficial</span>
+  <button class="pill" id="undo" disabled title="Undo last change">Undo</button>
+  <button class="pill w" id="save" disabled>Save</button>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:188px minmax(0,1fr) 380px;max-width:1440px;margin:0 auto}
+.rail{position:sticky;top:59px;align-self:start;padding:28px 12px 28px max(16px,1.5vw);display:flex;flex-direction:column;gap:2px}
+.rail a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-size:14px;min-height:40px}
+.rail a:hover{background:var(--s1);color:var(--ink)}.rail a.on{background:var(--s2);color:var(--ink)}
+.rail a span.n{font-size:12px;color:var(--dim)}
+main{padding:28px max(16px,2.4vw) 96px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+aside.chat{position:sticky;top:59px;align-self:start;height:calc(100vh - 59px);display:flex;flex-direction:column}
+@media(max-width:1199px){.app{grid-template-columns:176px minmax(0,1fr)}main{border-right:0}aside.chat{grid-column:2;position:static;height:640px;border-left:1px solid var(--line);border-top:1px solid var(--line)}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;top:57px;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}.rail a{flex:none}.rail a span.n{display:none}main{border:0}aside.chat{grid-column:1;border-left:0}}
+</style>
+<div class="app">
+<nav class="rail" aria-label="Sections">
+  <a href="#overview" class="on">Overview</a>
+  <a href="#role">Role</a>
+  <a href="#read">Can read <span class="n" id="nRead"></span></a>
+  <a href="#do">Can do <span class="n" id="nDo"></span></a>
+  <a href="#tools">Custom tools <span class="n" id="nTools"></span></a>
+  <a href="#test">Test</a>
+</nav>
+
+<main>
+<style>
+h1{font-size:clamp(28px,3.4vw,44px);line-height:1.08;font-weight:500;letter-spacing:-.025em;margin:6px 0 20px;max-width:22ch}
+h1 .mut{transition:color .2s}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.stat{display:inline-flex;align-items:baseline;gap:6px;padding:8px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line);text-decoration:none;color:var(--mut);font-size:14px}
+.stat strong{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stat:hover{border-color:#3a3934}
+.note{font-size:13px;color:var(--dim);margin:0 0 28px}
+.warn{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:14px;background:var(--accs);border:1px solid rgba(255,107,61,.28);margin-bottom:10px;animation:in .25s ease-out}
+.warn .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:8px;flex:none}
+.warn p{margin:0 0 10px}.warn q{color:var(--ink)}
+.warn .row{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+section{padding-top:44px;scroll-margin-top:72px}
+section > header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+h2{font-size:22px;font-weight:500;letter-spacing:-.015em;margin:0}
+h2 + p{margin:4px 0 0;color:var(--mut);max-width:58ch}
+</style>
+<div id="overview">
+  <h1><span id="h1a">FitCoach can read 4 projects.</span> <span class="mut" id="h1b">It can't change anything yet.</span></h1>
+  <div class="stats" id="stats"></div>
+  <div id="warns"></div>
+  <p class="note">Sample data from Taskade's Fitness Tracker app kit. A design concept by Dami Ojetunji, not affiliated with Taskade.</p>
+</div>
+
+<style>
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px}
+.field{padding:16px 18px;border-bottom:1px solid var(--line)}.field:last-child{border-bottom:0}
+.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:16px;outline:0;transition:border-color .15s}
+.sel{position:relative;display:block}.sel select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;padding:0;border:0}
+.selb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:46px;padding:0 14px 0 16px;background:var(--s2);border:1px solid var(--line);border-radius:12px;font-size:15px;text-align:left;transition:border-color .15s,background .15s}
+.selb:hover{border-color:#3d3c36}.selb[aria-expanded=true]{border-color:#55534c;background:var(--s3)}.selb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.selb svg{color:var(--mut);transition:transform .2s}.selb[aria-expanded=true] svg{transform:rotate(180deg)}
+.sel .pop{left:0;right:auto;min-width:100%;max-height:280px;overflow-y:auto}.pop [role=option]{padding:10px 12px}.pop [aria-selected=true]{color:var(--ink);background:var(--s3)}.pop [role=option] svg{color:var(--acc)}
+.field input,.field textarea{padding:11px 14px}.field input:focus,.field textarea:focus,.field select:focus{border-color:#4a4842}
+.field textarea{min-height:150px;resize:vertical;line-height:1.55}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.trio{grid-template-columns:minmax(0,1fr)}}
+.cost{display:flex;gap:3px;margin-top:8px;align-items:center;font-size:13px;color:var(--mut)}
+.cost i{width:14px;height:4px;border-radius:2px;background:var(--s3)}.cost i.f{background:var(--ink)}
+.count{float:right;font-size:12px;color:var(--dim)}
+mark{background:var(--accs);color:var(--ink);border-radius:4px;padding:0 2px}
+</style>
+<section id="role">
+  <header><div><h2>Role</h2><p>Who FitCoach is and how it talks. Model choice sits here, with its relative cost, not at the bottom of a long form.</p></div></header>
+  <div class="card">
+    <div class="field"><label for="name">Name</label><input id="name" value="FitCoach AI"></div>
+    <div class="field"><label for="instr">Instructions <span class="count" id="instrN"></span></label><textarea id="instr"></textarea></div>
+    <div class="field trio">
+      <div><label for="tone">Tone</label><select id="tone"><option>Encouraging</option><option>Neutral</option><option>Direct</option></select></div>
+      <div><label for="lang">Language</label><select id="lang"><option>Match the user</option><option>English</option><option>French</option></select></div>
+      <div><label for="model">Model</label><select id="model"><option value="1">Fast</option><option value="2" selected>Auto</option><option value="3">Advanced</option></select><div class="cost" id="cost"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.list .item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.ic{width:36px;height:36px;border-radius:10px;background:var(--s2);display:grid;place-items:center;color:var(--mut)}
+.t{font-weight:500}.s{font-size:13px;color:var(--mut)}
+.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync i{width:6px;height:6px;border-radius:50%;background:#8fd18a}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.menu{position:relative}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:240px;background:var(--s2);border:1px solid #34332e;border-radius:14px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.5);animation:in .15s ease-out}
+.pop button,.pop label{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:9px;min-height:40px;font-size:14px}
+.pop button:hover,.pop label:hover{background:var(--s3)}
+.pop button[disabled]{opacity:.5;cursor:default}.pop button[disabled]:hover{background:none}
+.pop .sp{flex:1}
+.pop input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.x{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--dim)}.x:hover{background:var(--s2);color:var(--ink)}
+</style>
+<section id="read">
+  <header><div><h2>Can read</h2><p>Projects and files FitCoach uses as knowledge. They sync when content changes.</p></div>
+    <div class="menu"><button class="pill" id="addSrc" aria-haspopup="true">+ Add source</button></div></header>
+  <div class="card list" id="srcList"></div>
+</section>
+
+<style>
+.grp{margin-bottom:14px}
+.gh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.gh .t{flex:1}.gh .s{white-space:nowrap}
+.gh svg{transition:transform .2s}.grp.closed .gh svg.ch{transform:rotate(-90deg)}.grp.closed .rows{display:none}.grp.closed .gh{border-bottom:0}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px 14px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.act:last-child{border-bottom:0}
+.act.locked .t{color:var(--mut)}
+.app-n{font-size:12px;color:var(--dim);margin-left:6px;font-weight:400}
+@media(max-width:700px){.act{grid-template-columns:minmax(0,1fr) auto}.act .seg{grid-column:1/-1;justify-self:start}}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mut);white-space:nowrap}
+.chip:hover{border-color:#3d3c36;color:var(--ink)}.chip[disabled]{opacity:.45;cursor:default}
+.seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:3px;position:relative}
+.seg button{position:relative;z-index:1;height:32px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--mut);white-space:nowrap;transition:color .15s}
+.seg .th{position:absolute;top:3px;bottom:3px;left:3px;border-radius:999px;background:var(--s3);transition:transform .2s ease-out,background .2s}
+.seg button[aria-checked=true]{color:var(--ink)}
+.seg[data-v=allowed] .th{background:var(--ink)}.seg[data-v=allowed] button[aria-checked=true]{color:#111}
+.seg[data-v=ask] .th{background:var(--accs);box-shadow:inset 0 0 0 1px rgba(255,107,61,.5)}
+.seg[disabled]{opacity:.4}.seg[disabled] button{cursor:default}
+.pub{font-size:12px;color:var(--acc);margin-top:2px}
+</style>
+<section id="do">
+  <header><div><h2>Can do</h2><p>Every action FitCoach can take, grouped by risk. Each one is Off, Ask first or Allowed, and can be limited to certain projects.</p></div>
+    <button class="pill" id="allAsk">Set all edits to Ask first</button></header>
+  <div id="groups"></div>
+</section>
+
+<section id="tools">
+  <header><div><h2>Custom tools</h2><p>Your own actions, described the way FitCoach needs to understand them: when to use it, what it takes, what it returns.</p></div>
+    <button class="pill w" id="newTool">+ New tool</button></header>
+  <div class="card list" id="toolList"></div>
+</section>
+</main>
+
+<style>
+.ch-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ch-h h2{font-size:17px}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:10px 14px;border-radius:16px;line-height:1.5;animation:in .2s ease-out;font-size:14px}
+.m.u{align-self:flex-end;background:var(--ink);color:#111;border-bottom-right-radius:6px}
+.m.a{align-self:flex-start;background:var(--s2);border-bottom-left-radius:6px}
+.m .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.m .pill{height:34px;font-size:13px;padding:0 14px}
+.appr{align-self:stretch;background:var(--s1);border:1px solid rgba(255,107,61,.35);border-radius:16px;padding:14px 16px;animation:in .2s ease-out;font-size:14px}
+.appr .k{display:flex;align-items:center;gap:8px;color:var(--acc);font-size:13px;margin-bottom:8px}
+.appr .k i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.diff{background:var(--s2);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.7}
+.diff .add{color:#a6dca0}
+.appr.done{border-color:var(--line);opacity:.75}
+.quick{display:flex;gap:6px;padding:0 18px 10px;overflow-x:auto}
+.quick button{flex:none;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.quick button:hover{color:var(--ink);border-color:#3d3c36}
+form.send{display:flex;gap:8px;padding:12px 18px 18px;border-top:1px solid var(--line)}
+form.send input{flex:1;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:0 16px;height:44px;font-size:16px;outline:0}
+form.send input:focus{border-color:#4a4842}
+form.send .pill{height:44px}
+</style>
+<aside class="chat" id="test" aria-label="Test chat">
+  <div class="ch-h"><div><h2>Test FitCoach</h2><div class="s">Replies use sample data. Only you see this.</div></div><button class="chip" id="clear">Clear</button></div>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="quick" id="quick"></div>
+  <form class="send" id="send"><input id="ask" placeholder="Ask FitCoach something…" autocomplete="off" aria-label="Message"><button class="pill w" type="submit">Send</button></form>
+</aside>
+</div>
+
+<style>
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.veil.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--s1);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .25s ease-out;display:flex;flex-direction:column}
+.sheet.on{transform:none}
+.sheet .bd{flex:1;overflow-y:auto;padding:4px 0}
+.sheet .ft{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line)}
+.sent{font-size:20px;line-height:1.5;letter-spacing:-.01em}
+.sent input,.sent select{display:inline-block;width:auto;max-width:100%;background:none;border:0;border-bottom:1px dashed #55534c;border-radius:0;padding:0 2px;font-size:20px;color:var(--ink);outline:0}
+.sent input:focus,.sent select:focus{border-bottom-color:var(--acc)}
+.sent select{appearance:none;cursor:pointer}.sent .sel{display:inline-block;vertical-align:baseline}.sent .selb{display:inline-flex;width:auto;height:auto;gap:6px;background:none;border:0;border-bottom:1px dashed #55534c;border-radius:0;padding:0 2px;font-size:20px;line-height:1.3}.sent .selb:hover,.sent .selb[aria-expanded=true]{background:none;border-bottom-color:var(--acc)}.sent .selb svg{width:14px;height:14px}.sent .pop{font-size:15px;line-height:1.4;min-width:230px}.sent .pop [role=option]{white-space:nowrap}input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto 36px;gap:8px;align-items:center;margin-bottom:8px}
+.inrow input{padding:9px 14px!important}.inrow .selb{height:42px;padding:0 12px 0 14px}
+.inrow label{display:flex;align-items:center;gap:6px;margin:0!important;font-size:13px;white-space:nowrap}
+.adv{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#111;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="veil" id="veil"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+  <div class="ch-h"><h2 id="sheetT">New tool</h2><button class="x" id="sheetX" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bd">
+    <div class="field"><p class="sent">FitCoach should use <input id="tName" size="14" value="Log a workout" aria-label="Tool name"> when <input id="tWhen" size="20" value="the user tells it about a session" aria-label="Use this when"> and add it to <select id="tProj" aria-label="Project"></select>, <select id="tPerm" aria-label="Permission"><option value="ask">after asking me</option><option value="allowed">without asking</option><option value="off">only when I turn it on</option></select>.</p></div>
+    <div class="field"><label>Inputs it needs</label><div id="inputs"></div><button class="chip" id="addIn" type="button">+ Add input</button></div>
+    <div class="field"><label for="tRet">What it returns to FitCoach</label><select id="tRet"><option>The new entry</option><option>A short confirmation</option><option>Nothing</option></select></div>
+    <div class="field adv">Need branching or more steps? You can extend this tool in the flow editor after creating it.</div>
+  </div>
+  <div class="ft"><span class="s" id="tHint"></span><div style="display:flex;gap:8px"><button class="pill" id="tCancel">Cancel</button><button class="pill w" id="tCreate">Create tool</button></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const I={
+ proj:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+ file:'<svg class="i" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>',
+ globe:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/></svg>',
+ text:'<svg class="i" viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h9"/></svg>',
+ lock:'<svg class="i" viewBox="0 0 24 24" style="width:12px;height:12px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+ ch:'<svg class="i ch" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+ x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ tool:'<svg class="i" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 00-5 5L4 17l3 3 5.5-5.5a4 4 0 005-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>'
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+const PROMPT=`You are FitCoach AI, an expert personal fitness coach and wellness advisor. You have access to the user's workout history, exercise library, and fitness goals.
+
+Your responsibilities:
+- Analyze workout patterns and suggest improvements
+- Track progress toward fitness goals and celebrate milestones
+- Create personalized workout plans based on available exercises
+- Motivate and encourage consistency
+
+Keep responses concise and actionable.`;
+
+let S={
+ sources:[
+  {id:'log',name:'Workout Log',n:10,kind:'project'},
+  {id:'goals',name:'Fitness Goals',n:5,kind:'project'},
+  {id:'lib',name:'Exercise Library',n:8,kind:'project'},
+  {id:'tips',name:'Wellness Tips & Guides',n:4,kind:'project'}],
+ actions:[
+  {id:'search',app:'Taskade',name:'Search projects',d:'Find tasks and notes by keyword',risk:'read',p:'allowed',scope:'all'},
+  {id:'readt',app:'Taskade',name:'Read tasks',d:'Open a task with its fields and comments',risk:'read',p:'allowed',scope:'all'},
+  {id:'cal',app:'Google Calendar',name:'Read events',d:'See upcoming sessions on your calendar',risk:'read',p:'off',scope:'all',locked:1},
+  {id:'create',app:'Taskade',name:'Add a task or entry',d:'Create a new task, e.g. a workout entry',risk:'edit',p:'off',scope:'all'},
+  {id:'update',app:'Taskade',name:'Update or complete a task',d:'Change fields, tick off goals, add progress',risk:'edit',p:'off',scope:'all'},
+  {id:'due',app:'Taskade',name:'Change due dates',d:'Move deadlines and reminders',risk:'edit',p:'off',scope:'all'},
+  {id:'del',app:'Taskade',name:'Delete tasks',d:'Remove tasks permanently',risk:'edit',p:'off',scope:'all'},
+  {id:'xpost',app:'X (Twitter)',name:'Create post',d:'Publish a post from your account',risk:'send',p:'off',scope:'all',locked:1,pub:1},
+  {id:'gmail',app:'Gmail',name:'Send email',d:'Send an email as you',risk:'send',p:'off',scope:'all',locked:1,pub:1},
+  {id:'slack',app:'Slack',name:'Send message',d:'Post in a channel or DM',risk:'send',p:'off',scope:'all',locked:1,pub:1}],
+ tools:[],
+ name:'FitCoach AI',instr:PROMPT,model:'2',dismissed:[]
+};
+const CLAIMS=[
+ {key:'track',phrase:'Track progress toward fitness goals',act:'update',proj:'goals',label:'update tasks in Fitness Goals'},
+ {key:'plan',phrase:'Create personalized workout plans',act:'create',proj:'log',label:'add entries to Workout Log'}
+];
+const GROUPS=[['read','Read','Looks things up. Nothing changes.'],['edit','Edit','Changes your projects.'],['send','Send or post','Reaches other people or the public.']];
+const PERMS=[['off','Off'],['ask','Ask first'],['allowed','Allowed']];
+let hist=[],saved=JSON.stringify(S),open={read:1,edit:1,send:1};
+
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
+const dirty=()=>JSON.stringify(S)!==saved;
+const A=id=>S.actions.find(a=>a.id===id);
+const inScope=(a,p)=>a.scope==='all'||a.scope.includes(p);
+const projName=id=>(S.sources.find(s=>s.id===id)||{}).name||id;
+const scopeLabel=a=>a.scope==='all'?'All projects':a.scope.length===0?'No projects':a.scope.length===1?projName(a.scope[0]):a.scope.length+' projects';
+let toastT;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)};
+
+function misses(){
+ return CLAIMS.filter(c=>S.instr.toLowerCase().includes(c.phrase.toLowerCase())&&!S.dismissed.includes(c.key)).filter(c=>{const a=A(c.act);return a.p==='off'||!inScope(a,c.proj)});
+}
+
+function renderTop(){
+ const all=[...S.actions,...S.tools];
+ const al=all.filter(a=>a.p==='allowed'&&a.risk!=='read').length, ask=all.filter(a=>a.p==='ask').length;
+ const nm=esc(S.name.replace(/ AI$/,'')||'This agent');
+ const allP=S.sources.every(s=>s.kind==='project'),sn=S.sources.length;
+ $('h1a').innerHTML=`${nm} can read ${sn} ${allP?'project':'source'}${sn===1?'':'s'}.`;
+ const tot=al+ask;
+ $('h1b').textContent=tot===0?"It can't change anything yet.":`It can take ${tot} action${tot>1?'s':''}`+(ask===tot?(tot>1?', all after asking you.':', after asking you.'):ask?`, ${ask} after asking you.`:' without asking.');
+ const st=[['#read',S.sources.length,'sources'],['#do',al,'changes allowed'],['#do',ask,'ask first'],['#tools',S.tools.length,'custom tools'],['#role',['','Fast','Auto','Advanced'][S.model],'model']];
+ $('stats').innerHTML=st.map(([h,v,l])=>`<a class="stat" href="${h}"><strong>${v}</strong>${l}</a>`).join('');
+ $('nRead').textContent=S.sources.length;$('nDo').textContent=al+ask;$('nTools').textContent=S.tools.length||'';
+ $('warns').innerHTML=misses().map(c=>`<div class="warn"><span class="dot"></span><div><p>Your instructions say <q>${esc(c.phrase.toLowerCase())}</q>, but FitCoach can't ${c.label}. It will say it can and then fail.</p><div class="row"><button class="pill w" data-fix="${c.key}">Allow, ask first</button><button class="pill" data-dis="${c.key}">Dismiss</button></div></div></div>`).join('');
+ $('save').disabled=!dirty();$('undo').disabled=!hist.length;
+ const lv=+S.model;$('cost').innerHTML=[1,2,3].map(i=>`<i class="${i<=lv?'f':''}"></i>`).join('')+`<span style="margin-left:6px">${['','Lowest cost','Picks per message','Highest cost'][lv]}</span>`;
+ $('instrN').textContent=S.instr.length+' / 10,000';
+}
+
+function renderSrc(){
+ $('srcList').innerHTML=S.sources.map(s=>`<div class="item"><span class="ic">${s.kind==='project'?I.proj:s.kind==='text'?I.text:I.file}</span><div><div class="t">${esc(s.name)}</div><div class="s">${s.kind==='project'?s.n+' items · project':esc(s.kind==='text'?'Text note':'Uploaded file')}</div></div><div style="display:flex;align-items:center;gap:8px"><span class="sync"><i></i>Synced</span><button class="x" data-rm="${s.id}" aria-label="Remove ${esc(s.name)}">${I.x}</button></div></div>`).join('')||`<div class="item"><span></span><div class="s">No sources. FitCoach can only use what's in the chat.</div><span></span></div>`;
+}
+
+function seg(a,dis){
+ const i=PERMS.findIndex(p=>p[0]===a.p);
+ return `<div class="seg" role="radiogroup" aria-label="Permission for ${esc(a.name)}" data-v="${a.p}" ${dis?'disabled':''}><span class="th" style="width:calc((100% - 6px)/3);transform:translateX(${i*100}%)"></span>${PERMS.map(([v,l])=>`<button role="radio" aria-checked="${a.p===v}" data-a="${a.id}" data-p="${v}" ${dis?'disabled':''}>${l}</button>`).join('')}</div>`;
+}
+function renderDo(){
+ const all=[...S.actions,...S.tools];
+ $('groups').innerHTML=GROUPS.map(([k,t,s])=>{
+  const rows=all.filter(a=>a.risk===k);
+  const on=rows.filter(a=>a.p!=='off').length;
+  return `<div class="card grp ${open[k]?'':'closed'}"><button class="gh" data-g="${k}" aria-expanded="${!!open[k]}"><div class="t">${t} <span class="s" style="margin-left:6px">${s}</span></div><span class="s">${on} of ${rows.length} on</span>${I.ch}</button><div class="rows">${rows.map(a=>`<div class="act ${a.locked?'locked':''}"><div><div class="t">${esc(a.name)}<span class="app-n">${esc(a.app)}</span></div><div class="s">${esc(a.d)}</div>${a.pub&&a.p==='allowed'?'<div class="pub">Public action. Consider Ask first.</div>':''}</div>${a.locked?`<span class="lock">${I.lock} Pro plan</span>`:`<div class="menu"><button class="chip" data-sc="${a.id}" ${a.risk==='send'?'disabled':''} aria-haspopup="true">${esc(scopeLabel(a))}</button></div>`}${seg(a,a.locked)}</div>`).join('')}</div></div>`;
+ }).join('');
+}
+
+function renderTools(){
+ $('toolList').innerHTML=S.tools.map(t=>`<div class="item"><span class="ic">${I.tool}</span><div><div class="t">${esc(t.name)}</div><div class="s">Used when ${esc(t.when)} · ${t.inputs.length} input${t.inputs.length===1?'':'s'} · ${esc(scopeLabel(t))}</div></div><button class="x" data-rmt="${t.id}" aria-label="Delete ${esc(t.name)}">${I.x}</button></div>`).join('')||`<div class="item"><span class="ic">${I.tool}</span><div><div class="t">No custom tools yet</div><div class="s">Create one in plain words. FitCoach gets a name, a reason to use it and the inputs it needs.</div></div><span></span></div>`;
+}
+
+const render=()=>{renderTop();renderSrc();renderDo();renderTools()};
+const change=fn=>{snap();fn();render()};
+
+/* popovers */
+let pop=null;
+function closePop(){if(pop){pop.remove();pop=null}document.querySelectorAll('.selb[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
+function enhance(){document.querySelectorAll('select:not([data-enh])').forEach(s=>{s.dataset.enh=1;const w=document.createElement('span');w.className='sel menu';s.parentNode.insertBefore(w,s);w.appendChild(s);s.tabIndex=-1;s.setAttribute('aria-hidden','true');const b=document.createElement('button');b.type='button';b.className='selb';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');const lb=s.id&&document.querySelector('label[for="'+s.id+'"]');b.setAttribute('aria-label',s.getAttribute('aria-label')||(lb?lb.textContent.trim():'Choose'));w.appendChild(b);if(lb)lb.addEventListener('click',e=>{e.preventDefault();b.focus()});const sync=()=>{const o=s.options[s.selectedIndex];b.innerHTML='<span>'+esc(o?o.text:'')+'</span>'+I.ch};s._sync=sync;sync();s.addEventListener('change',sync);b.addEventListener('click',e=>{e.stopPropagation();if(pop&&pop.parentElement===w){closePop();return}openPop(b,[...s.options].map((o,i)=>'<button type="button" role="option" data-opt="'+i+'" aria-selected="'+(i===s.selectedIndex)+'"><span class="sp">'+esc(o.text)+'</span>'+(i===s.selectedIndex?I.check:'')+'</button>').join(''));pop.setAttribute('role','listbox');b.setAttribute('aria-expanded','true');const cur=pop.querySelector('[aria-selected=true]');if(cur)cur.focus();pop.addEventListener('click',ev=>{const o=ev.target.closest('[data-opt]');if(!o)return;ev.stopPropagation();s.selectedIndex=+o.dataset.opt;s.dispatchEvent(new Event('change',{bubbles:true}));s.dispatchEvent(new Event('input',{bubbles:true}));closePop();b.focus()});pop.addEventListener('keydown',ev=>{const os=[...pop.querySelectorAll('[data-opt]')],k=os.indexOf(document.activeElement);if(ev.key==='ArrowDown'){ev.preventDefault();os[Math.min(k+1,os.length-1)].focus()}else if(ev.key==='ArrowUp'){ev.preventDefault();os[Math.max(k-1,0)].focus()}else if(ev.key==='Tab'){closePop()}})})})}
+const syncSel=()=>document.querySelectorAll('select').forEach(s=>s._sync&&s._sync());
+function openPop(anchor,html){closePop();pop=document.createElement('div');pop.className='pop';pop.innerHTML=html;anchor.parentElement.appendChild(pop);const f=pop.querySelector('button:not([disabled]),input');f&&f.focus()}
+document.addEventListener('click',e=>{if(pop&&!e.target.closest('.menu'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const ex=document.querySelector('.selb[aria-expanded=true]');closePop();if(ex)ex.focus();if($('sheet').classList.contains('on'))closeSheet()}});
+
+$('addSrc').addEventListener('click',e=>{e.stopPropagation();openPop(e.currentTarget,`<button data-add="upload">${I.file}<span class="sp">Upload a file</span></button><button data-add="text">${I.text}<span class="sp">Paste text</span></button>${S.sources.find(s=>s.id==='log')?'':`<button data-add="log">${I.proj}<span class="sp">Workout Log</span></button>`}<button disabled>${I.globe}<span class="sp">Website</span><span class="lock">${I.lock} Pro</span></button><button disabled>${I.file}<span class="sp">Google Drive</span><span class="lock">${I.lock} Pro</span></button>`)});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.add){change(()=>{if(d.add==='log')S.sources.unshift({id:'log',name:'Workout Log',n:10,kind:'project'});else S.sources.push({id:'s'+Date.now(),name:d.add==='text'?'Training notes':'Race plan.pdf',kind:d.add})});closePop();toast('Source added')}
+ else if(d.rm){change(()=>{S.sources=S.sources.filter(s=>s.id!==d.rm)});toast('Source removed · Undo available')}
+ else if(d.a&&d.p&&!b.disabled){const a=A(d.a)||S.tools.find(t=>t.id===d.a);if(a.p!==d.p)change(()=>{a.p=d.p})}
+ else if(d.g){open[d.g]=!open[d.g];renderDo()}
+ else if(d.sc){e.stopPropagation();const a=A(d.sc)||S.tools.find(t=>t.id===d.sc);openPop(b,`<label><input type="checkbox" data-all="${a.id}" ${a.scope==='all'?'checked':''}><span class="sp">All projects</span></label>`+S.sources.filter(s=>s.kind==='project').map(s=>`<label><input type="checkbox" data-in="${a.id}" value="${s.id}" ${a.scope==='all'||a.scope.includes(s.id)?'checked':''}><span class="sp">${esc(s.name)}</span></label>`).join(''))}
+ else if(d.fix){const c=CLAIMS.find(x=>x.key===d.fix);change(()=>{const a=A(c.act);a.p='ask';if(a.scope!=='all'&&!a.scope.includes(c.proj))a.scope.push(c.proj)});toast(`${A(c.act).name}: Ask first`)}
+ else if(d.dis){change(()=>S.dismissed.push(d.dis))}
+ else if(d.rmt){change(()=>{S.tools=S.tools.filter(t=>t.id!==d.rmt)})}
+ else if(d.ok){approve(d.ok,true,b)}else if(d.no){approve(d.no,false,b)}
+ else if(d.enable){change(()=>{A(d.enable).p='ask'});b.closest('.btns').remove();say('a','Done. I’ll ask before adding entries. Try that again?')}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ const find=id=>A(id)||S.tools.find(x=>x.id===id);
+ if(d.all){change(()=>{find(d.all).scope=t.checked?'all':[]});closePop()}
+ else if(d.in){const a=find(d.in);change(()=>{let sc=a.scope==='all'?S.sources.filter(s=>s.kind==='project').map(s=>s.id):[...a.scope];sc=t.checked?[...new Set([...sc,t.value])]:sc.filter(x=>x!==t.value);a.scope=sc.length===S.sources.filter(s=>s.kind==='project').length?'all':sc});const anchor=document.querySelector(`[data-sc="${a.id}"]`);if(anchor)anchor.click()}
+});
+$('allAsk').addEventListener('click',()=>change(()=>S.actions.filter(a=>a.risk==='edit'&&!a.locked&&a.id!=='del').forEach(a=>{a.p='ask'})));
+
+/* role */
+$('instr').value=S.instr;
+let typing=null;
+$('instr').addEventListener('input',e=>{if(!typing){snap();typing=setTimeout(()=>typing=null,800)}S.instr=e.target.value;renderTop()});
+$('name').addEventListener('input',e=>{if(!typing){snap();typing=setTimeout(()=>typing=null,800)}S.name=e.target.value;renderTop()});
+$('model').addEventListener('change',e=>change(()=>{S.model=e.target.value}));
+
+$('undo').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());$('instr').value=S.instr;$('name').value=S.name;$('model').value=S.model;syncSel();render();toast('Undone')});
+$('save').addEventListener('click',()=>{saved=JSON.stringify(S);hist=[];render();toast('Saved in this prototype')});
+
+/* new tool sheet */
+let ins=[];
+const renderIns=()=>{$('inputs').innerHTML=ins.map((r,i)=>`<div class="inrow"><input value="${esc(r.n)}" data-i="${i}" data-k="n" aria-label="Input name"><select data-i="${i}" data-k="t" aria-label="Type">${['Text','Number','Date','Yes or no'].map(o=>`<option ${o===r.t?'selected':''}>${o}</option>`).join('')}</select><label><input type="checkbox" data-i="${i}" data-k="r" ${r.r?'checked':''}>Required</label><button class="x" type="button" data-rin="${i}" aria-label="Remove input">${I.x}</button></div>`).join('');enhance()};
+$('inputs').addEventListener('input',e=>{const d=e.target.dataset;if(d.i==null)return;ins[d.i][d.k]=d.k==='r'?e.target.checked:e.target.value});
+$('inputs').addEventListener('click',e=>{const b=e.target.closest('[data-rin]');if(b){ins.splice(+b.dataset.rin,1);renderIns()}});
+$('addIn').addEventListener('click',()=>{ins.push({n:'notes',t:'Text',r:false});renderIns()});
+function openSheet(){
+ ins=[{n:'exercise',t:'Text',r:true},{n:'duration',t:'Number',r:true},{n:'date',t:'Date',r:false}];renderIns();
+ $('tProj').innerHTML=S.sources.filter(s=>s.kind==='project').map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+ syncSel();
+ $('veil').classList.add('on');$('sheet').classList.add('on');setTimeout(()=>$('tName').focus(),260);
+}
+function closeSheet(){$('veil').classList.remove('on');$('sheet').classList.remove('on');$('newTool').focus()}
+$('newTool').addEventListener('click',openSheet);$('veil').addEventListener('click',closeSheet);$('sheetX').addEventListener('click',closeSheet);$('tCancel').addEventListener('click',closeSheet);
+$('tCreate').addEventListener('click',()=>{
+ const n=$('tName').value.trim(),w=$('tWhen').value.trim();
+ if(!n||!w){$('tHint').textContent='Add a name and when to use it.';return}
+ change(()=>S.tools.push({id:'t'+Date.now(),app:'Custom tool',name:n,when:w,d:'Use when '+w,risk:'edit',p:$('tPerm').value,scope:[$('tProj').value],inputs:ins.filter(r=>r.n.trim()),custom:1}));
+ $('tHint').textContent='';closeSheet();toast('Tool created');document.getElementById('tools').scrollIntoView({behavior:'smooth'});
+});
+
+/* chat */
+const QUICK=['Log today’s run: 5 km in 28 min','How am I doing on my goals?','Post my weekly summary to X','Delete last week’s entries'];
+$('quick').innerHTML=QUICK.map(q=>`<button type="button">${q}</button>`).join('');
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+const say=(who,html,cls)=>{const m=document.createElement('div');m.className=cls||('m '+who);m.innerHTML=html;$('msgs').appendChild(m);$('msgs').scrollTop=1e6;return m};
+function greet(){$('msgs').innerHTML='';say('a',`Hey! I’m ${esc(S.name)}. I can see your workout log, exercise library and goals. What’s on your mind?`)}
+let pend={};
+function act(id,proj,fn){
+ const a=A(id)||{};
+ if(a.locked){say('a',`I can’t do that. <b>${esc(a.name)}</b> on ${esc(a.app)} needs the Pro plan${a.pub?', and because it’s public it would start on Ask first.':'.'}`);return}
+ if(a.p==='off'||!inScope(a,proj)){const m=say('a',`I can’t do that yet. <b>${esc(a.name)}</b> is ${a.p==='off'?'off':'not allowed in '+esc(projName(proj))}.<div class="btns"><button class="pill w" data-enable="${id}">Allow, ask first</button></div>`);return}
+ if(a.p==='ask'){const k='p'+Date.now();pend[k]=fn;say(null,`<div class="k"><i></i>FitCoach wants to ${esc(a.name.toLowerCase())}</div><div>${esc(projName(proj))}</div><div class="diff">${fn.preview}</div><div class="btns" style="display:flex;gap:8px"><button class="pill w" data-ok="${k}">Approve</button><button class="pill" data-no="${k}">Decline</button></div>`,'appr');return}
+ fn();say('a',fn.done+' <button class="chip" style="height:26px;margin-left:4px" onclick="this.remove()">Undo</button>');
+}
+function approve(k,ok,b){const card=b.closest('.appr');card.classList.add('done');card.querySelector('.btns').innerHTML=`<span class="s">${ok?'Approved':'Declined'}</span>`;if(ok){pend[k]();say('a',pend[k].done)}else say('a','No problem, I left it as it was.');delete pend[k]}
+function ask(q){
+ q=q.trim();if(!q)return;say('u',esc(q));$('ask').value='';
+ const l=q.toLowerCase();
+ setTimeout(()=>{
+  if(/log|ran|run|did|lifted/.test(l)&&!/delete/.test(l)){
+   const f=()=>{const s=S.sources.find(x=>x.id==='log');if(s)s.n++;renderSrc()};
+   f.preview='<div class="add">+ Run · 5 km · 28 min · Today</div><div class="mut">Workout Log · 10 → 11 entries</div>';
+   f.done='Logged your run in Workout Log. That’s 3 runs this week.';
+   act('create','log',f);
+  } else if(/goal|progress|doing/.test(l)){
+   if(!S.sources.find(x=>x.id==='goals')){say('a','I can’t see your goals. Fitness Goals isn’t in my sources.');return}
+   const a=A('update');
+   say('a','From Fitness Goals: 5 km under 27 min is your closest one, with a best of 28 min. You’re 2 of 3 workouts into this week.'+(a.p==='off'?'<div class="s" style="margin-top:8px">I can read this but can’t mark goals as done. Updating tasks is off.</div>':''));
+  } else if(/post|tweet|x\b|share/.test(l)){act('xpost','log',()=>{})}
+  else if(/delete|remove/.test(l)){const f=()=>{};f.preview='<div style="color:#f19b8a">− 4 entries · 7–13 Dec</div>';f.done='Deleted 4 entries.';act('del','log',f)}
+  else say('a','I can help with workouts, goals and plans using your projects. Try asking me to log a session.');
+ },380);
+}
+$('send').addEventListener('submit',e=>{e.preventDefault();ask($('ask').value)});
+$('clear').addEventListener('click',greet);
+
+/* rail highlight */
+const secs=['overview','role','read','do','tools'].map(id=>$(id));
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){document.querySelectorAll('.rail a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id))}})},{rootMargin:'-30% 0px -60% 0px'});
+secs.forEach(s=>io.observe(s));
+
+enhance();render();greet();
+}
+</script>
+</body>
+</html>
