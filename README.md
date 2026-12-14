@@ -107,6 +107,8 @@ Open http://localhost:3000.
 
 The first end-to-end run needs Playwright's browser: `npx playwright install chromium`.
 
+**Accessibility gate.** The Playwright tests run axe on the page as it loads, with an approval card open, and with the New tool sheet open. Any serious or critical issue fails the run. A separate test checks keyboard use: arrow keys in the permission control, choosing from a dropdown and closing it with Escape, where focus goes after a banner is fixed, and undo.
+
 ## How it's built
 
 Next.js (App Router), TypeScript strict, Tailwind CSS v4, Radix primitives, Motion, Zustand, Vitest, Playwright. Dark only, set in Geist.

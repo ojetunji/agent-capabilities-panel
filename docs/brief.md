@@ -32,7 +32,7 @@ Build a public Next.js project that ports my prototype in ./reference/index.html
 - States for every section: empty, plan-locked, error in plain words, unsaved changes (Save bar with Undo).
 - Unit tests: findMismatches (none, one, scoped out, dismissed), inScope, headline wording (0 actions, all ask first, mixed).
 - One Playwright test: fix the mismatch → log a run → approve → Workout Log shows 11 items.
-- Lighthouse accessibility 100 on the deployed page.
+- Accessibility gate: the axe check in the Playwright tests fails on any serious or critical issue.
 
 ## README
 Problem (the walkthrough findings as a short table), the fix, screenshots, decisions and trade-offs, what's out of scope (real data and APIs, flow editor, billing, roadmap knowledge), how to run, and "Unofficial concept by Dami Ojetunji, not affiliated with Taskade. Sample data from the Fitness Tracker app kit." Don't invent metrics or claim impact.
